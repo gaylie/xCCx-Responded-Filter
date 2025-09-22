@@ -1,0 +1,42 @@
+// ==UserScript==
+// @name         xCCx Responded Filter
+// @namespace    http://tampermonkey.net/
+// @version      2025-0208-17-0
+// @description  Filter out Topics you've responded in
+// @author       gaylie
+// @updateURL    https://github.com/gaylie/xCCx-Responded-Filter/raw/refs/heads/main/script
+// @downloadURL  https://github.com/gaylie/xCCx-Responded-Filter/raw/refs/heads/main/script
+// @match        https://xcreativeclashx.net/forums/forum/*
+// @icon         https://www.google.com/s2/favicons?sz=64&domain=xcreativeclashx.net
+// @grant        none
+// @run-at       document-idle
+// @license      GNU AGPLv3
+// @require      https://code.jquery.com/jquery-3.6.0.min.js
+// ==/UserScript==
+
+(function() {
+    'use strict';
+
+    // Create and add Checkbox
+    var checkbox = '<label class="ipsPos_right ipsButtonRow" id="respondedFilter" style="top:0.5rem"><input type="checkbox" id="respondedFilterCheckbox">Hide Topics you\'ve responded in</label>';
+    $('.ipsButtonBar').prepend(checkbox);
+
+    // Filter when checkbox is changed
+    $('#respondedFilterCheckbox').on('change', function(){
+        respondedFilterToggle();
+    });
+
+    // Filter when page is turned
+    var table = $('.cForumTopicTable');
+    var observeConfig = {attributes: true, childList: true, subtree: true};
+    var observer = new MutationObserver(respondedFilterToggle);
+    observer.observe(table[0], observeConfig);
+})();
+
+function respondedFilterToggle() {
+    var responded = $('.ipsDataItem:has(.ipsDataItem_icon .fa-star)');
+    if($('#respondedFilterCheckbox').is(':checked'))
+        responded.css('display', 'none');
+    else
+        responded.css('display', 'flex');
+}
